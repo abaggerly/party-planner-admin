@@ -1,158 +1,265 @@
+/**
+ * @typedef Artist
+ * @property {number} id
+ * @property {string} name
+ * @property {string} description
+ * @property {string} imageUrl
+ */
+
 // === Constants ===
 const BASE = "https://fsa-crud-2aa9294fe819.herokuapp.com/api";
-const COHORT = ""; // Make sure to change this!
-const API = BASE + COHORT;
+const COHORT = "/2507-FTB-ET-WEB-FT"; // Make sure to change this!
+const RESOURCE = "/events";
+const API = BASE + COHORT + RESOURCE;
 
 // === State ===
-let parties = [];
-let selectedParty;
-let rsvps = [];
-let guests = [];
+let events = [];
+let selectedEvent;
 
-/** Updates state with all parties from the API */
-async function getParties() {
-  try {
-    const response = await fetch(API + "/events");
-    const result = await response.json();
-    parties = result.data;
-    render();
-  } catch (e) {
-    console.error(e);
-  }
-}
+/** Updates state with all artists from the API */
+async function getevents() {
+ try {
+    const response = await fetch("https://fsa-crud-2aa9294fe819.herokuapp.com/api/2507-FTB-ET-WEB-FT/events");
+    // console.log(response);
+    const data = await response.json();
+    events = data.data;
+    console.log(events);
 
-/** Updates state with a single party from the API */
-async function getParty(id) {
-  try {
-    const response = await fetch(API + "/events/" + id);
-    const result = await response.json();
-    selectedParty = result.data;
-    render();
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
-}
+}getevents()
 
-/** Updates state with all RSVPs from the API */
-async function getRsvps() {
-  try {
-    const response = await fetch(API + "/rsvps");
-    const result = await response.json();
-    rsvps = result.data;
-    render();
-  } catch (e) {
-    console.error(e);
-  }
-}
 
-/** Updates state with all guests from the API */
-async function getGuests() {
+
+/** Updates state with a single artist from the API */
+async function getEvent(id) {
   try {
-    const response = await fetch(API + "/guests");
-    const result = await response.json();
-    guests = result.data;
-    render();
-  } catch (e) {
-    console.error(e);
+    const response = await fetch(
+      `https://fsa-crud-2aa9294fe819.herokuapp.com/api/2507-FTB-ET-WEB-FT/events/${id}`
+    );
+    const data = await response.json();
+    const event = data.data;
+    console.log(event);
+    selectedEvent = event;
+  } catch (error) {
+    console.error(error);
   }
-}
+  render();
+};
+
+
+
 
 // === Components ===
 
-/** Party name that shows more details about the party when clicked */
-function PartyListItem(party) {
+/** Artist name that shows more details about the artist when clicked */
+function EventListItem(event) {
   const $li = document.createElement("li");
+  const $a = document.createElement("a");
+  $a.href="#selected";
+  $a.innerHTML = event.name;
+  $a.addEventListener("click", function(){
+    getEvent(event.id);
+  })
 
-  if (party.id === selectedParty?.id) {
-    $li.classList.add("selected");
-  }
-
-  $li.innerHTML = `
-    <a href="#selected">${party.name}</a>
-  `;
-  $li.addEventListener("click", () => getParty(party.id));
+  $li.append($a);
   return $li;
+
+
+  // TODO
 }
 
-/** A list of names of all parties */
-function PartyList() {
+/** A list of names of all artists */
+function EventList() {
   const $ul = document.createElement("ul");
-  $ul.classList.add("parties");
+  $ul.classList.add("details");
+for (let event of events){
+  const $li = EventListItem(event);
+  $ul.append($li);
 
-  const $parties = parties.map(PartyListItem);
-  $ul.replaceChildren(...$parties);
-
+   
+  }
   return $ul;
+  // TODO return $ul;
 }
 
-/** Detailed information about the selected party */
-function SelectedParty() {
-  if (!selectedParty) {
+/** Detailed information about the selected artist */
+function EventDetails() {
+  if (!selectedEvent) {
     const $p = document.createElement("p");
-    $p.textContent = "Please select a party to learn more.";
+
+    $p.textContent = "Please select an Event to learn more.";
+
     return $p;
+    
   }
 
-  const $party = document.createElement("section");
-  $party.innerHTML = `
-    <h3>${selectedParty.name} #${selectedParty.id}</h3>
-    <time datetime="${selectedParty.date}">
-      ${selectedParty.date.slice(0, 10)}
-    </time>
-    <address>${selectedParty.location}</address>
-    <p>${selectedParty.description}</p>
-    <GuestList></GuestList>
-  `;
-  $party.querySelector("GuestList").replaceWith(GuestList());
 
-  return $party;
-}
+  
+  const $section = document.createElement("section");
+  $section.classList.add("event");
+  const $h3 = document.createElement("h3");
+  const $h4 = document.createElement("h4");
+  const $figure = document.createElement("figure");
+  const $img = document.createElement("img");
+  const $p = document.createElement("p");
+   const $br = document.createElement("br");
+  const $button = document.createElement("button");
+  $button.innerHTML="Remove Event";
+  $button.classList.add("btn");
+  $button.classList.add("btn-danger");
+  $button.type="submit";
+  $button.addEventListener('click', () => { 
+  if (selectedEvent) { 
+    removeEvent(selectedEvent.id); 
+  } else {
+    console.warn('No Event selected to delete.');
+  }
+});
 
-/** List of guests attending the selected party */
-function GuestList() {
-  const $ul = document.createElement("ul");
-  const guestsAtParty = guests.filter((guest) =>
-    rsvps.find(
-      (rsvp) => rsvp.guestId === guest.id && rsvp.eventId === selectedParty.id
-    )
-  );
 
-  // Simple components can also be created anonymously:
-  const $guests = guestsAtParty.map((guest) => {
-    const $guest = document.createElement("li");
-    $guest.textContent = guest.name;
-    return $guest;
-  });
-  $ul.replaceChildren(...$guests);
+  $figure.textContent =`
+  ${selectedEvent.location}`;
+  $h4.textContent = `
+  ${selectedEvent.date}`;
+  $h3.textContent = `
+  ${selectedEvent.name}
+  ${selectedEvent.id}`;
+  $p.textContent = selectedEvent.description;
+  $figure.append($br,$button);
+  $section.append($h3);
+  $section.append($p);
+  $section.append($h4);
+  $section.append($figure);
+  
 
-  return $ul;
+
+return $section;
+
+   
+  }
+const submitObj = async (obj) => {
+  try {
+    const response = await fetch(
+      "https://fsa-crud-2aa9294fe819.herokuapp.com/api/2507-FTB-ET-WEB-FT/events",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(obj),
+
+      }
+    );
+    console.log(response);
+    const data = await response.json();
+    console.log(data);
+    return data.data;
+  } catch (error) {}
+};
+
+const submitNewEvent = async (e) => {
+  e.preventDefault();
+
+  console.log("In submit function");
+  console.log(e);
+  console.log(e.target);
+  console.log(e.target[0].value);
+  console.log(e.target[1].value);
+  console.log(e.target[2].value);
+  console.log(e.target[3].value);
+
+  const formData = new FormData(e.target);
+  const name = formData.get("name");
+  const date = formData.get("date");
+  const isoDate = new Date(date).toISOString();
+
+  console.log(isoDate);
+  
+  
+  const obj = {
+    name: e.target[0].value,
+    description: e.target[1].value,
+    date: isoDate,
+    location: e.target[3].value,
+  };
+  const data = await submitObj(obj);
+  console.log(data);
+  window.location.reload(); 
+
+};
+
+async function removeEvent(id) {
+  try {
+    const response = await fetch(`https://fsa-crud-2aa9294fe819.herokuapp.com/api/2507-FTB-ET-WEB-FT/events/${id}`, { 
+      method: 'DELETE', 
+      headers: { 'Content-Type': 'application/json' }
+    }); 
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok'); 
+    }
+
+    console.log('Event deleted successfully!'); 
+    selectedEvent = null; 
+    window.location.reload(); 
+  } catch (error) {
+    console.error('Error deleting Event:', error); 
+  }
 }
 
 // === Render ===
 function render() {
   const $app = document.querySelector("#app");
   $app.innerHTML = `
-    <h1>Party Planner</h1>
+    <h1>Event Planner</h1>
     <main>
       <section>
         <h2>Upcoming Parties</h2>
-        <PartyList></PartyList>
+        <EventList></EventList>
+        <h3> Add a new Event</h3>
+        <form id ="NewEventForm">
+  <div class="form-group">
+    <label for="name">Name</label>
+    <input type="text" class="form-control" name="name" required>
+ 
+  </div>
+
+  <div class="form-group">
+    <label for="description">Description</label>
+    <input type="text" class="form-control"  name="description" required>
+
+  </div>
+   <div class="form-group">
+    <label for="date">Date</label>
+    <input type="date" id="myDateInput" class="form-control" name="date" required />
+  </div>
+  <div class="form-group">
+    <label for="location">Location</label>
+    <input type="text" class="form-control"  name="location" required>
+
+  </div>
+  <br>
+  <button type="submit" class="btn btn-primary">Submit</button>
+</form>
       </section>
       <section id="selected">
-        <h2>Party Details</h2>
-        <SelectedParty></SelectedParty>
+        <h2>Event Details</h2>
+        <EventDetails></EventDetails>
       </section>
     </main>
   `;
 
-  $app.querySelector("PartyList").replaceWith(PartyList());
-  $app.querySelector("SelectedParty").replaceWith(SelectedParty());
+  $app.style.margin = "0 auto";
+  const $form = document.querySelector("form");
+  $form.addEventListener("submit", submitNewEvent);
+  $app.querySelector("EventList").replaceWith(EventList());
+  $app.querySelector("EventDetails").replaceWith(EventDetails());
 }
 
 async function init() {
-  await getParties();
-  await getRsvps();
-  await getGuests();
+  await getevents();
   render();
 }
 
